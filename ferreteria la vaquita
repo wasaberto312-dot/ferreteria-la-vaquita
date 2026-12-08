@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Digital - Ferretería</title>
+    <style>
+        :root {
+            --primario: #e65100;      /* Naranja industrial */
+            --primario-oscuro: #bf360c;
+            --secundario: #263238;    /* Gris oscuro / acero */
+            --fondo: #f4f6f8;
+            --blanco: #ffffff;
+            --texto: #333333;
+            --borde: #e0e0e0;
+            --verde-wsp: #25D366;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--fondo);
+            color: var(--texto);
+            padding-bottom: 80px;
+        }
+
+        /* Encabezado */
+        header {
+            background-color: var(--secundario);
+            color: var(--blanco);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--primario);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            color: #cfd8dc;
+            font-size: 0.95rem;
+        }
+
+        /* Contenedor principal */
+        .contenedor {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        /* Barra de búsqueda y filtros */
+        .controles {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .buscador {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            border: 2px solid var(--borde);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .buscador:focus {
+            border-color: var(--primario);
+        }
+
+        .categorias {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-cat {
+            background-color: var(--blanco);
+            border: 1px solid var(--borde);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--secundario);
+            transition: all 0.2s;
+        }
+
+        .btn-cat:hover, .btn-cat.activo {
+            background-color: var(--primario);
+            color: var(--blanco);
+            border-color: var(--primario);
+        }
+
+        /* Grilla de productos */
+        .grid-productos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tarjeta {
+            background: var(--blanco);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .tarjeta:hover {
+            transform: translateY(-4px);
+        }
+
+        .tarjeta-img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            background-color: #eceff1;
+        }
+
+        .tarjeta-cuerpo {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .etiqueta-cat {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--primario);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .tarjeta-titulo {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            color: var(--secundario);
+        }
+
+        .tarjeta-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .tarjeta-pie {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--borde);
+            padding-top: 0.8rem;
+        }
+
+        .precio {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--secundario);
+        }
+
+        .unidad {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: #777;
+        }
+
+        .btn-agregar {
+            background-color: var(--secundario);
+            color: var(--blanco);
+            border: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-agregar:hover {
+            background-color: var(--primario);
+        }
+
+        /* Barra flotante de cotización */
+        .barra-carrito {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--secundario);
+            color: var(--blanco);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .btn-ver-pedido {
+            background-color: var(--primario);
+            color: var(--blanco);
+            border: none;
+            padding: 0.7rem 1.3rem;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Modal del pedido */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 1rem;
+        }
+
+        .modal-contenido {
+            background: var(--blanco);
+            padding: 1.5rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--borde);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .cerrar {
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .item-lista {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .btn-wsp {
+            display: block;
+            width: 100%;
+            background-color: var(--verde-wsp);
+            color: var(--blanco);
+            text-align: center;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Ferreteria la Vaquita</h1>
+        <p>Materiales de construcción, herramientas y gasfitería al mejor precio</p>
+    </header>
+
+    <div class="contenedor">
+        <!-- Buscador y filtros -->
+        <div class="controles">
+            <input type="text" id="buscador" class="buscador" placeholder="Buscar producto (ej. martillo, cemento, tubo PVC...)">
+            <div class="categorias" id="contenedor-categorias">
+                <button class="btn-cat activo" data-cat="Todos">Todos</button>
+                <button class="btn-cat" data-cat="Herramientas">Herramientas</button>
+                <button class="btn-cat" data-cat="Construcción">Construcción</button>
+                <button class="btn-cat" data-cat="Electricidad">Electricidad</button>
+                <button class="btn-cat" data-cat="Gasfitería">Gasfitería</button>
+            </div>
+        </div>
+
+        <!-- Catálogo -->
+        <div class="grid-productos" id="catalogo"></div>
+    </div>
+
+    <!-- Barra inferior flotante -->
+    <div class="barra-carrito">
+        <div>
+            <strong id="cantidad-items">0 productos</strong> en tu lista | Total: <strong id="total-precio">S/ 0.00</strong>
+        </div>
+        <button class="btn-ver-pedido" onclick="abrirModal()">Ver Cotización</button>
+    </div>
+
+    <!-- Modal de Cotización -->
+    <div class="modal" id="modal-carrito">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3>Tu Lista de Cotización</h3>
+                <button class="cerrar" onclick="cerrarModal()">&times;</button>
+            </div>
+            <div id="lista-carrito"></div>
+            <div style="margin-top: 1rem; text-align: right; font-size: 1.2rem;">
+                <strong>Total Estimado: <span id="modal-total">S/ 0.00</span></strong>
+            </div>
+            <button class="btn-wsp" onclick="enviarWhatsApp()">📲 Enviar Pedido por WhatsApp</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURACIÓN Y LISTA DE PRODUCTOS
+        // ==========================================
+        const TELEFONO_WHATSAPP = "51951087880"; // Cambia esto por tu número con código de país
+        const MONEDA = "S/";
+
+        // Edita, agrega o elimina productos aquí fácilmente:
+        const productos = [
+            {
+                id: 1,
+                nombre: "Martillo de Uña Mango de Fibra",
+                categoria: "Herramientas",
+                precio: 28.50,
+                unidad: "c/u",
+                descripcion: "Cabeza de acero forjado de 16 oz con mango ergonómico antideslizante.",
+                imagen: "https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 2,
+                nombre: "Cemento Portland Tipo I (42.5 kg)",
+                categoria: "Construcción",
+                precio: 29.00,
+                unidad: "bolsa",
+                descripcion: "Cemento de uso general para estructuras, tarrajeo y albañilería.",
+                imagen: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 3,
+                nombre: "Taladro Percutor 650W",
+                categoria: "Herramientas",
+                precio: 185.00,
+                unidad: "c/u",
+                descripcion: "Velocidad variable reversible, mandril de 1/2 pulgada. Incluye llave.",
+                imagen: "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 4,
+                nombre: "Cable Eléctrico Indeco #14 AWG",
+                categoria: "Electricidad",
+                precio: 145.00,
+                unidad: "rollo 100m",
+                descripcion: "Cable THW de cobre electrolítico para instalaciones domiciliarias.",
+                imagen: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 5,
+                nombre: "Tubo PVC Agua Fría 1/2\" x 5m",
+                categoria: "Gasfitería",
+                precio: 14.50,
+                unidad: "tubo",
+                descripcion: "Tubería de PVC clase 10 con rosca para instalaciones sanitarias.",
+                imagen: "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 6,
+                nombre: "Llave Stilson 14 Pulgadas",
+                categoria: "Gasfitería",
+                precio: 42.00,
+                unidad: "c/u",
+                descripcion: "Llave para tubos de hierro galvanizado y ajustes pesados.",
+                imagen: "https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=500&q=60"
+            }
+        ];
+
+        // ==========================================
+        // 2. LÓGICA DEL CATÁLOGO Y CARRITO
+        // ==========================================
+        let carrito = [];
+        let categoriaActual = "Todos";
+        let textoBusqueda = "";
+
+        const contenedorCatalogo = document.getElementById("catalogo");
+        const buscador = document.getElementById("buscador");
+
+        function renderizarProductos() {
+            contenedorCatalogo.innerHTML = "";
+
+            const filtrados = productos.filter(prod => {
+                const coincideCat = categoriaActual === "Todos" || prod.categoria === categoriaActual;
+                const coincideTexto = prod.nombre.toLowerCase().includes(textoBusqueda.toLowerCase()) ||
+                                      prod.descripcion.toLowerCase().includes(textoBusqueda.toLowerCase());
+                return coincideCat && coincideTexto;
+            });
+
+            if (filtrados.length === 0) {
+                contenedorCatalogo.innerHTML = "<p>No se encontraron productos con esa búsqueda.</p>";
+                return;
+            }
+
+            filtrados.forEach(prod => {
+                const card = document.createElement("div");
+                card.className = "tarjeta";
+                card.innerHTML = `
+                    <img src="${prod.imagen}" alt="${prod.nombre}" class="tarjeta-img">
+                    <div class="tarjeta-cuerpo">
+                        <span class="etiqueta-cat">${prod.categoria}</span>
+                        <h3 class="tarjeta-titulo">${prod.nombre}</h3>
+                        <p class="tarjeta-desc">${prod.descripcion}</p>
+                        <div class="tarjeta-pie">
+                            <div class="precio">${MONEDA} ${prod.precio.toFixed(2)} <span class="unidad">/ ${prod.unidad}</span></div>
+                            <button class="btn-agregar" onclick="agregarAlCarrito(${prod.id})">+ Agregar</button>
+                        </div>
+                    </div>
+                `;
+                contenedorCatalogo.appendChild(card);
+            });
+        }
+
+        // Eventos de filtros
+        buscador.addEventListener("input", (e) => {
+            textoBusqueda = e.target.value;
+            renderizarProductos();
+        });
+
+        document.querySelectorAll(".btn-cat").forEach(boton => {
+            boton.addEventListener("click", () => {
+                document.querySelector(".btn-cat.activo").classList.remove("activo");
+                boton.classList.add("activo");
+                categoriaActual = boton.dataset.cat;
+                renderizarProductos();
+            });
+        });
+
+        // Funciones del carrito
+        function agregarAlCarrito(id) {
+            const producto = productos.find(p => p.id === id);
+            const itemExistente = carrito.find(item => item.id === id);
+
+            if (itemExistente) {
+                itemExistente.cantidad++;
+            } else {
+                carrito.push({ ...producto, cantidad: 1 });
+            }
+            actualizarBarra();
+        }
+
+        function eliminarDelCarrito(id) {
+            carrito = carrito.filter(item => item.id !== id);
+            actualizarBarra();
+            renderizarModal();
+        }
+
+        function actualizarBarra() {
+            const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+            const totalDinero = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+
+            document.getElementById("cantidad-items").textContent = `${totalItems} producto(s)`;
+            document.getElementById("total-precio").textContent = `${MONEDA} ${totalDinero.toFixed(2)}`;
+            document.getElementById("modal-total").textContent = `${MONEDA} ${totalDinero.toFixed(2)}`;
+        }
+
+        function abrirModal() {
+            renderizarModal();
+            document.getElementById("modal-carrito").style.display = "flex";
+        }
+
+        function cerrarModal() {
+            document.getElementById("modal-carrito").style.display = "none";
+        }
+
+        function renderizarModal() {
+            const lista = document.getElementById("lista-carrito");
+            lista.innerHTML = "";
+
+            if (carrito.length === 0) {
+                lista.innerHTML = "<p>Aún no has agregado productos a tu cotización.</p>";
+                return;
+            }
+
+            carrito.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "item-lista";
+                div.innerHTML = `
+                    <div>
+                        <strong>${item.nombre}</strong><br>
+                        <small>${item.cantidad} x ${MONEDA} ${item.precio.toFixed(2)}</small>
+                    </div>
+                    <div>
+                        <strong>${MONEDA} ${(item.cantidad * item.precio).toFixed(2)}</strong>
+                        <button onclick="eliminarDelCarrito(${item.id})" style="margin-left:8px; color:red; border:none; background:none; cursor:pointer; font-weight:bold;">X</button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        function enviarWhatsApp() {
+            if (carrito.length === 0) {
+                alert("Agrega al menos un producto primero.");
+                return;
+            }
+
+            let mensaje = "Hola, quisiera cotizar/pedir los siguientes productos de su catálogo:\n\n";
+            carrito.forEach(item => {
+                mensaje += `• ${item.cantidad}x ${item.nombre} (${MONEDA} ${(item.precio * item.cantidad).toFixed(2)})\n`;
+            });
+
+            const total = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            mensaje += `\n*Total estimado: ${MONEDA} ${total.toFixed(2)}*`;
+
+            const url = `https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+            window.open(url, "_blank");
+        }
+
+        // Inicializar página
+        renderizarProductos();
+    </script>
+</body>
+</html>
